@@ -477,6 +477,9 @@
   })();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+    // nieuwe versie actief geworden: één keer herladen
+    let herladen = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!herladen && navigator.serviceWorker.controller) { herladen = true; location.reload(); } });
   }
 })();
