@@ -128,6 +128,7 @@
       return;
     }
     if (rec.intakeStep !== null && rec.intakeStep !== undefined) { intake().go(rec.intakeStep); return; }
+    if (wb.findTable(M.checkin.tabel)) { cockpit().cockpit(); return; }
     const tables = wb.listTables();
     const modelCheckin = wb.findTable(M.checkin.tabel);
     if (modelCheckin) rec.checkinTable = modelCheckin;
@@ -339,6 +340,45 @@
     });
   }
 
+  // Gewoontes van vandaag als data (voor de kaarten-check-in)
+  async function habitData(today) {
+    const G = M.gewoontes;
+    const gId = wb.findTable(G.tabel); const lId = wb.findTable(G.log);
+    if (!gId || !lId) return null;
+    const g = await wb.readTable(gId);
+    const log = await wb.readTable(lId);
+    const statusCol = log.columns.find((c) => c.name === G.logStatus);
+    if (!statusCol || !statusCol.options) return null;
+    const active = g.rows.filter((r) => !r.empty && r.values[G.actief] === G.actiefWaarde).map((h) => {
+      const id = h.values[G.id];
+      const ex = log.rows.find((r) => r.values[G.logDatum] === today && r.values[G.logId] === id);
+      return { id, naam: h.values[G.naam] || id, cur: ex ? ex.values[G.logStatus] : null };
+    });
+    const save = async (hv) => {
+      const fresh = await wb.readTable(lId);
+      for (const h of active) {
+        const val = hv[h.id];
+        if (!val) continue;
+        const ex = fresh.rows.find((r) => r.values[G.logDatum] === today && r.values[G.logId] === h.id);
+        if (ex) { if (ex.values[G.logStatus] !== val) await wb.updateRow(lId, ex.row, { [G.logStatus]: val }); }
+        else await wb.addRow(lId, { [G.logDatum]: today, [G.logId]: h.id, [G.logStatus]: val });
+      }
+    };
+    return { active, options: statusCol.options, save };
+  }
+
+  let cockpitCtl = null;
+  function cockpit() {
+    if (!cockpitCtl) {
+      cockpitCtl = window.LTCockpit({
+        app: $app, esc, toast, getWb: () => wb, rec: () => rec, persist, exportFile, pickFile, smallRange, isAudit, habitData,
+        tablesList: () => tablesList(),
+        formView: (id, row, o) => formView(id, row, { ...o, afterSave: home }),
+      });
+    }
+    return cockpitCtl;
+  }
+
   // Gewoontes van vandaag: één rij per actieve gewoonte in de gewoonte-log
   async function habitSection(today) {
     const G = M.gewoontes;
@@ -376,7 +416,8 @@
     if (!intakeCtl) {
       intakeCtl = window.LTIntake({
         app: $app, esc, toast, fieldHtml, collect, nextId,
-        getWb: () => wb, rec: () => rec, persist, checkin, exportFile, home,
+        getWb: () => wb, rec: () => rec, persist, exportFile, home,
+        checkin: () => (wb.findTable(M.checkin.tabel) ? cockpit().checkin() : checkin()),
         saveRec: () => LTStore.set(KEY, rec),
       });
     }
@@ -402,6 +443,7 @@
   // ---------- navigatie ----------
   $app.addEventListener('click', (e) => {
     if (e.target.closest('[data-intake]') && $app.onclickIntake) { $app.onclickIntake(e); return; }
+    if (e.target.closest('[data-ck]') && cockpitCtl) { cockpitCtl.onClick(e); return; }
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
     const act = b.dataset.act;

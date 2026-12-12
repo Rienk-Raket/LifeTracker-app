@@ -17,6 +17,13 @@
 
 Wat blijft intact: dashboard, grafieken, opmaak, validatie en formules. De app wijzigt alleen de cellen die je invult. Formulekolommen zijn alleen-lezen ("berekend in Excel"); bij een nieuwe rij wordt de formule van de rij erboven meegekopieerd en groeien het tabelbereik, de validatie en de voorwaardelijke opmaak mee.
 
+## Cockpit (vanaf 12-12-2026)
+- **Startscherm**: zes pijlerringen rond de totaalscore van de huidige ISO-week, pijlertegels met dekking, knop Check-in, snelle invoer (activiteit, transactie, journal), reeks dagen op rij. Tik op een tegel voor de indicatoren van die pijler. Pijlers onder 60% dekking tellen niet mee en tonen een half doorzichtige *voorlopige* score.
+- **Scores**: `js/score.js` rekent het scoremodel van het kennisdocument (hst 9) na zoals de calc-bladen in Excel. Getest op 12-12-2026: 13 weken voorbeelddata en een intake-bestand, 1.079 waarden, 0 verschillen met de herberekening in LibreOffice.
+- **Check-in als kaarten**: één vraag per kaart (vraagtekst uit `tbl_indicator.vraag`), volgorde = kolommen van `tbl_dag_log`. Tik op een cijfer of ja/nee = volgende kaart; energie als batterij om te slepen; swipe rechts = volgende, links = terug; "Zelfde als gisteren"; "Overslaan" laat de cel leeg (= niet gemeten). Kolommen van een inactieve indicator (bijv. sigaretten als je niet rookt) worden overgeslagen. Laatste kaart: gewoontes.
+- **Afronding**: ringen lopen naar de nieuwe stand, tijd van de check-in, verschil met gisteren, reeks en invulgraad 7 dagen, export.
+- Overgangen via View Transitions (iOS 18+); met "Beperk beweging" aan staan animaties uit.
+
 ## Installeren op iPhone (statische hosting, alleen code)
 iOS staat een installeerbare, offline werkende app alleen toe via https. Daarom gaat alleen de appcode online; je logboekdata nooit.
 

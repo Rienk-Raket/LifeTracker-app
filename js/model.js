@@ -8,5 +8,6 @@ window.LT_MODEL = {
     tabel: 'tbl_gewoonte', id: 'gewoonte_id', naam: 'naam', actief: 'actief', actiefWaarde: 'ja',
     log: 'tbl_gewoonte_log', logDatum: 'datum', logId: 'gewoonte_id', logStatus: 'status',
   },
-  auditKolom: 'ingevoerd_op',            // datum en tijd van invoer; app vult dit zelf in
+  auditKolom: 'ingevoerd_op',
+  batterijKolom: 'energie',             // 'batterij' in de UI (kennisdocument 2.2)            // datum en tijd van invoer; app vult dit zelf in
 };
